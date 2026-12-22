@@ -18,9 +18,9 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 export default async function ProfilePage({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const session = await getSession();
   if (!session) redirect(`/login?callbackUrl=/${space}/profile`);
 

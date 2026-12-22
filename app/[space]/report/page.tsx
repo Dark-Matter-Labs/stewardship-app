@@ -7,9 +7,9 @@ import { getReports } from "@/sanity/queries";
 export default async function AllReports({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const reports = await getReports((await getSpaceOr404(space)).id);
 
   return (

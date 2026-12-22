@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { startTransition, useActionState } from "react";
 import type { FormState } from "@/app/actions";
 import { shrinkImage } from "@/lib/shrink-image";
 
@@ -14,27 +14,16 @@ type Props = {
   children?: React.ReactNode;
 };
 
-function SubmitButton({
-  submitLabel,
-  pendingLabel = "Saving...",
-  variant = "primary",
-}: Pick<Props, "submitLabel" | "pendingLabel" | "variant">) {
-  const { pending } = useFormStatus();
-  return (
-    <button className={`button ${variant}`} disabled={pending}>
-      {pending ? pendingLabel : submitLabel}
-    </button>
-  );
-}
-
 /** A form that runs a server action and shows its progress and errors. */
 export default function ActionForm({
   action,
+  submitLabel,
+  pendingLabel = "Saving...",
+  variant = "primary",
   className,
   children,
-  ...button
 }: Props) {
-  const [state, submit] = useFormState(
+  const [state, submit, pending] = useActionState(
     async (previous: FormState, form: FormData): Promise<FormState> => {
       const image = form.get("image");
       if (image instanceof File && image.size > 0) {
@@ -49,15 +38,25 @@ export default function ActionForm({
     {},
   );
 
+  // React clears a form's fields after its `action` prop runs, even when the
+  // save fails. Submitting by hand keeps what the person typed.
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    startTransition(() => submit(form));
+  }
+
   return (
-    <form action={submit} className={className}>
+    <form onSubmit={handleSubmit} className={className}>
       {children}
       {state?.error && (
         <p role="alert" className="form_error">
           {state.error}
         </p>
       )}
-      <SubmitButton {...button} />
+      <button className={`button ${variant}`} disabled={pending}>
+        {pending ? pendingLabel : submitLabel}
+      </button>
     </form>
   );
 }

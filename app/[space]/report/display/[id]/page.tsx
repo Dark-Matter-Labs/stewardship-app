@@ -13,9 +13,9 @@ import styles from "./report.module.css";
 export default async function DisplayReport({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const [found, agent] = await Promise.all([getReport(id), getCurrentAgent()]);
   const report = found ?? notFound();
 

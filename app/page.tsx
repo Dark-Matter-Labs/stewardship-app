@@ -26,8 +26,9 @@ export default async function Home() {
             <p style={{ margin: "0 0 0.5rem 0", fontSize: "0.9em", color: "#666" }}>
               Signed in as: {session.user?.name || session.user?.email}
             </p>
-            <a 
+            <Link
               href="/signout"
+              prefetch={false}
               style={{ 
                 padding: "0.5rem 1rem", 
                 backgroundColor: "#dc3545", 
@@ -39,7 +40,7 @@ export default async function Home() {
               }}
             >
               Sign Out
-            </a>
+            </Link>
           </div>
         )}
       </main>

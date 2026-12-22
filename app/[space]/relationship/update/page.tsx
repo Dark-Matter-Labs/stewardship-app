@@ -8,9 +8,9 @@ import { getRelationshipsByAgent } from "@/sanity/queries";
 export default async function ManageRelationships({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const agent = await getCurrentAgent();
   const relationships = agent ? await getRelationshipsByAgent(agent.ids) : [];
 

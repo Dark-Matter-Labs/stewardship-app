@@ -26,9 +26,9 @@ function Holders({ people }: { people: Person[] }) {
 export default async function DisplayRelationship({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const [found, reports] = await Promise.all([
     getRelationship(id),
     getReportsByRelationship(id),

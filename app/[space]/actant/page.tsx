@@ -7,9 +7,9 @@ import { getActants } from "@/sanity/queries";
 export default async function AllActants({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const actants = await getActants((await getSpaceOr404(space)).id);
 
   return (

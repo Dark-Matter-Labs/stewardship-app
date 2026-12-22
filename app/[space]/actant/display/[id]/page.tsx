@@ -7,13 +7,14 @@ import styles from "./Actant.module.css";
 export default async function DisplayActant({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const actant = (await getActant(params.id)) ?? notFound();
+  const { space, id: actantId } = await params;
+  const actant = (await getActant(actantId)) ?? notFound();
 
   return (
     <>
-      <Navigation title="Actant" space={params.space} />
+      <Navigation title="Actant" space={space} />
       <main className="allactant">
         <h1>Display Actant</h1>
         <p>

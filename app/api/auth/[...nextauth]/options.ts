@@ -18,7 +18,7 @@ type Profile = {
  * that the agent stewards.
  */
 async function createAgentOnFirstSignIn({ name, email, image }: Profile) {
-  const originSegment = cookies().get("loginOriginSegment")?.value;
+  const originSegment = (await cookies()).get("loginOriginSegment")?.value;
   if (!originSegment || !email) return;
 
   const space = await getSpace(originSegment);
@@ -51,7 +51,9 @@ async function createAgentOnFirstSignIn({ name, email, image }: Profile) {
       agents: [keyedReference(agentId)],
     })
     .commit();
-  revalidateTag(SANITY_TAG);
+  // updateTag only works in server actions. Expire now, so the person sees
+  // themselves in the space they land on.
+  revalidateTag(SANITY_TAG, { expire: 0 });
 }
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60;

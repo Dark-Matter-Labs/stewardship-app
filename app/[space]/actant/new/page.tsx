@@ -9,9 +9,9 @@ import { getAgents } from "@/sanity/queries";
 export default async function NewActant({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const agents = await getAgents((await getSpaceOr404(space)).id);
 
   return (

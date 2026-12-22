@@ -6,9 +6,9 @@ import { getRelationship } from "@/sanity/queries";
 export default async function RemoveRelationship({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const { name } = (await getRelationship(id)) ?? notFound();
 
   return (
