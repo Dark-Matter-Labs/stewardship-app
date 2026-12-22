@@ -1,0 +1,89 @@
+/* Browser reset, taken from Chakra UI 2 (MIT), which this app used before. */
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  font-family: system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+}
+
+body {
+  position: relative;
+  min-height: 100%;
+  margin: 0;
+  font-feature-settings: "kern";
+}
+
+:where(*, *::before, *::after) {
+  border-width: 0;
+  border-style: solid;
+  box-sizing: border-box;
+  word-wrap: break-word;
+}
+
+:where(pre, code, kbd, samp) {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1em;
+}
+
+a {
+  background-color: transparent;
+  color: inherit;
+  text-decoration: inherit;
+}
+
+:where(b, strong) {
+  font-weight: bold;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+:where(h1, h2, h3, h4, h5, h6, p, hr, figure, blockquote, pre, dl, dd) {
+  margin: 0;
+}
+
+:where(ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(button, input, optgroup, select, textarea) {
+  font-family: inherit;
+  font-size: 100%;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+:where(button) {
+  background: transparent;
+  cursor: pointer;
+}
+
+textarea {
+  overflow: auto;
+  resize: vertical;
+}
+
+*::placeholder {
+  color: #718096;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:where(img, svg, video, canvas, audio, iframe, embed, object) {
+  display: block;
+}
+
+:where(img, video) {
+  max-width: 100%;
+  height: auto;
+}

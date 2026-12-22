@@ -1,96 +1,50 @@
-"use client";
+import { notFound } from "next/navigation";
+import { updateRelationship } from "@/app/actions";
+import ActionForm from "@/app/component/ActionForm";
 import Navigation from "@/app/component/Navigation";
-import React, { useEffect } from "react";
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { getRelatinoshipbyId, updateRelationship } from "@/sanity/sanity-utils";
+import { getRelationship } from "@/sanity/queries";
 
-const UpdateRelationship = () => {
-  const router = useRouter();
-  const params = useParams();
+const FIELDS = [
+  { name: "name", label: "Relationship Name" },
+  { name: "rights", label: "Rights" },
+  { name: "responsibilities", label: "Responsibilities" },
+] as const;
+
+export default async function UpdateRelationship({
+  params,
+}: {
+  params: { space: string; id: string };
+}) {
   const { space, id } = params;
-  const [relName, setRelName] = useState("");
-  const [rights, setRights] = useState("");
-  const [responsibilities, setResponsibilities] = useState("");
-
-  useEffect(() => {
-    async function fetchData() {
-      const relationship = await getRelatinoshipbyId(String(id));
-      setRelName(relationship.name);
-      setRights(relationship.rights);
-      setResponsibilities(relationship.responsibilities);
-    }
-    fetchData();
-  }, [id]);
-
-  async function handleSummit(e: React.FormEvent) {
-    e.preventDefault();
-
-    updateRelationship(String(id), relName, rights, responsibilities);
-    // call redirect
-    router.push("/" + space);
-  }
+  const relationship = (await getRelationship(id)) ?? notFound();
 
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Relationship"
-        right="Log Out"
-        session={{}}
-        myStyle={{}}
-        space={space}
-      ></Navigation>
+      <Navigation title="Relationship" space={space} />
       <main className="updateRelationship login">
         <h1>Update Relationship</h1>
-        <form className="w-1/2" onSubmit={handleSummit}>
-          <label>
-            <b>Relationship Name</b>
-          </label>
-          <input
-            className="input"
-            placeholder="Relationship name"
-            id="relName"
-            type="text"
-            value={relName}
-            onChange={(e) => setRelName(e.target.value)}
-            required
-          ></input>
-
-          <label>
-            <b>Rights</b>
-          </label>
-          <input
-            className="input"
-            placeholder="Rights"
-            id="rights"
-            type="text"
-            value={rights}
-            onChange={(e) => setRights(e.target.value)}
-            required
-          ></input>
-
-          <label>
-            <b>Responsibilities</b>
-          </label>
-          <input
-            className="input"
-            placeholder="Responsibilities"
-            id="responsibilities"
-            type="text"
-            value={responsibilities}
-            onChange={(e) => setResponsibilities(e.target.value)}
-            required
-          ></input>
-
-          <button className="button primary">
-            <span> Update Relationship</span>
-          </button>
-        </form>
+        <ActionForm
+          action={updateRelationship.bind(null, space, id)}
+          submitLabel="Update Relationship"
+        >
+          {FIELDS.map(({ name, label }) => (
+            <div key={name}>
+              <label htmlFor={name}>
+                <b>{label}</b>
+              </label>
+              <input
+                className="input"
+                placeholder={label}
+                id={name}
+                name={name}
+                type="text"
+                defaultValue={relationship[name] ?? ""}
+                required
+              />
+            </div>
+          ))}
+        </ActionForm>
       </main>
     </>
   );
-};
-
-export default UpdateRelationship;
+}

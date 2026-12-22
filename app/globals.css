@@ -1,19 +1,6 @@
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
 body {
-  color: rgb(var(--foreground-rgb));
+  color: #1a202c;
+  background-color: white;
 }
 
 main {
@@ -47,11 +34,14 @@ h2 {
 }
 
 .relName {
+  display: block;
   font-weight: 600;
   margin-top: 3.5rem;
 }
 
 .button {
+  display: inline-block;
+  text-align: center;
   padding: 8px 16px;
   font-size: 1rem;
   /* text-transform: uppercase; */
@@ -64,6 +54,15 @@ h2 {
     background-color 200ms,
     color 200ms;
   cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.form_error {
+  color: #c34034;
 }
 
 .button span {
@@ -84,10 +83,6 @@ h2 {
 .warning {
   background-color: #c34034;
   color: white;
-}
-
-.main {
-  padding: 1rem;
 }
 
 .feed {
@@ -186,18 +181,15 @@ section {
   text-decoration: none;
 }
 
-#submitButton {
-  font-weight: 600;
-}
 .stretch {
   flex-grow: 1;
   font-size: 1.25rem;
 }
 
-.navigation .centered_item {
-  width: 300px;
-  flex-grow: 1;
-  border-radius: 16px;
+/* a list item that links to its own page */
+.card {
+  display: block;
+  text-align: center;
 }
 
 .reports_scroller,
@@ -210,27 +202,10 @@ section {
   /* border: #c34034 solid 1px; */
 }
 
-.actants_everything {
-  display: flex;
-  flex-direction: column;
-}
-
-.eachActant {
-  display: flex;
-  text-align: center;
-  margin: 2rem;
-}
-
 .clauses_wall {
   display: flex;
   flex-wrap: wrap;
   margin: auto 0;
-}
-
-.actant_wall {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 1 rem;
 }
 
 .allactant,
@@ -267,12 +242,10 @@ section {
   margin: 1rem 0.5rem;
 }
 
-.addactant,
-.addclause .addactant h1 {
+.addactant {
   text-align: center;
   margin-top: 0.5rem;
   margin-bottom: 1.5rem;
-  font-size: 2rem;
 }
 
 .addclause h1 {
@@ -469,6 +442,26 @@ select {
 }
 
 /* in profile tabs */
+.tabs_list {
+  display: flex;
+}
+
+.tabs_list button {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.tabs_list button[aria-selected="true"] {
+  background-color: #5db075;
+  color: black;
+}
+
+.tabs_panel {
+  padding: 1rem;
+}
+
 .reports_grid,
 .actants_grid {
   /* background-color: beige; */
@@ -476,11 +469,9 @@ select {
   flex-wrap: wrap;
 }
 
-.grid_item {
-  width: 33%;
-}
-
-form {
+form,
+.button_row,
+:where(.card) {
   margin: 0 auto;
   /* width: clamp(120px, 50vw, 420px); */
   text-align: center;
@@ -492,9 +483,6 @@ form {
   margin-top: 2rem;
 }
 
-.singOutForm {
-  width: auto;
-}
 /* input {
   width: clamp(120px, 50vw, 420px);
   height: 2.5rem;
@@ -560,12 +548,12 @@ input[type="file"] {
     width: 250px;
   }
 
-  .chakra-tabs__tablist {
+  .tabs_list {
     margin: auto;
     width: fit-content;
     border-bottom: 1px solid lightgrey;
   }
-  .chakra-tabs {
+  .tabs {
     margin: auto auto;
     width: fit-content;
     padding-top: 1rem;
@@ -598,7 +586,9 @@ input[type="file"] {
     text-align: center;
     margin: 0 auto;
   }
-  form {
+  form,
+  .button_row,
+  :where(.card) {
     margin: auto 0;
   }
   .button {
@@ -647,7 +637,7 @@ input[type="file"] {
     width: 300px;
   }
 
-  .chakra-tabs {
+  .tabs {
     margin: auto;
     border: 1px solid #dfdfdf;
     border-radius: 3rem;
@@ -656,26 +646,6 @@ input[type="file"] {
     max-width: 650px;
     width: fit-content;
   }
-}
-
-/* Dropdown header */
-.dropdown-header {
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: #fff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* Arrow rotation */
-.dropdown-arrow {
-  transition: transform 0.3s ease;
-}
-
-.dropdown-arrow.open {
-  transform: rotate(180deg);
 }
 
 /* Dropdown menu */
@@ -703,13 +673,6 @@ input[type="file"] {
 
 .dropdown-item input {
   margin-right: 8px;
-}
-
-.flex-reports {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  justify-items: center;
-  gap: 20px;
 }
 
 .loader {

@@ -1,7 +1,3 @@
-.actant_img {
-  color: blue;
-}
-
 .block {
   margin-top: 2rem;
 }
@@ -9,4 +5,8 @@
 .image {
   margin: auto;
   margin-top: 2rem;
+}
+
+.stewards {
+  margin-top: 4.5rem;
 }

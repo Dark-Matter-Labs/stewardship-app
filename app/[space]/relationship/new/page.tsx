@@ -1,58 +1,79 @@
-import React from "react";
-import { getServerSession } from "next-auth/next";
-import CreateForm from "./createForm";
-import { options } from "../../../api/auth/[...nextauth]/options";
-import Navigation from "../../../component/Navigation";
-import { Agent } from "@/types/Agent";
-import { getSpace, getAgent } from "@/sanity/sanity-utils";
+import { createRelationship } from "@/app/actions";
+import ActionForm from "@/app/component/ActionForm";
+import CheckboxList from "@/app/component/CheckboxList";
+import Navigation from "@/app/component/Navigation";
+import { getSpaceOr404 } from "@/lib/space";
+import { getActants } from "@/sanity/queries";
 
-let sessionEmail = "email@email.com";
-let agentId = "";
+export default async function NewRelationship({
+  params,
+}: {
+  params: { space: string };
+}) {
+  const { space } = params;
+  const actants = await getActants((await getSpaceOr404(space)).id);
 
-const Relationship = async ({ params }: any) => {
-  const space = params.space;
-  const spaceDetails = await getSpace(space);
-  const session = await getServerSession(options);
-
-  let agent: Agent;
-
-  if (session) {
-    //retrieve user data through authenticated account
-    sessionEmail = session.user?.email + "";
-
-    // match user data to agent data
-    const foundAgent = await getAgent(sessionEmail);
-    if (!foundAgent) {
-      throw new Error("Agent not found for the given email.");
-    }
-    agent = foundAgent;
-    agentId = agent.id;
-  }
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Clauses"
-        right="Log Out"
-        myStyle={{}}
-        session={{}}
-        space={space}
-      ></Navigation>
+      <Navigation title="Clauses" space={space} />
       <main className="addclause">
         <h1>Recognise a New Relationship</h1>
         <p>
           A relationship represents promises made by actants to provide another
           with a condition needed to thrive.
         </p>
-        {/* @ts-ignore */}
-        <CreateForm
-          agentId={agentId}
-          spaceId={spaceDetails[0].id}
-          space={space}
-        ></CreateForm>
+        <div className="login">
+          <ActionForm
+            action={createRelationship.bind(null, space)}
+            submitLabel="Create Relationship"
+            pendingLabel="Creating..."
+          >
+            <label htmlFor="name" className="relName">
+              Relationship Name
+            </label>
+            <input
+              className="input"
+              placeholder="Relationship name"
+              id="name"
+              name="name"
+              type="text"
+              required
+            />
+            <CheckboxList
+              name="rightHolder"
+              legend="These actant(s):"
+              options={actants}
+            />
+            <label htmlFor="rights" className="relName">
+              need these conditions to thrive:
+            </label>
+            <input
+              className="input"
+              placeholder="Rights"
+              id="rights"
+              name="rights"
+              type="text"
+              required
+            />
+            <CheckboxList
+              name="responsibilityHolder"
+              legend="And these actant(s):"
+              options={actants}
+            />
+            <label htmlFor="responsibilities" className="relName">
+              promise to care in these ways:
+            </label>
+            <input
+              className="input"
+              placeholder="Responsibilities"
+              id="responsibilities"
+              name="responsibilities"
+              type="text"
+              required
+            />
+          </ActionForm>
+        </div>
       </main>
     </>
   );
-};
-
-export default Relationship;
+}

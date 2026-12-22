@@ -1,23 +1,60 @@
 import type { NextAuthOptions } from "next-auth";
-import { cookies } from 'next/headers';
+import { revalidateTag } from "next/cache";
+import { cookies } from "next/headers";
 import GitHubProvider from "next-auth/providers/github";
-import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
-import { v4 as uuidv4 } from "uuid";
+import { client } from "@/sanity/client";
+import { keyedReference, reference, slug } from "@/sanity/documents";
+import { SANITY_TAG, getAgentByEmail, getSpace } from "@/sanity/queries";
 
-// Extend NextAuth session user type to include 'id'
-declare module "next-auth" {
-  interface Session {
-    user: {
-      name?: string | null;
-      email?: string | null;
-      image?: string | null;
-      id?: string;
-    };
-  }
+type Profile = {
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+};
+
+/**
+ * First sign-in from a space: add the person to it as an agent, plus an actant
+ * that the agent stewards.
+ */
+async function createAgentOnFirstSignIn({ name, email, image }: Profile) {
+  const originSegment = cookies().get("loginOriginSegment")?.value;
+  if (!originSegment || !email) return;
+
+  const space = await getSpace(originSegment);
+  if (!space || (await getAgentByEmail(email))) return;
+
+  // GitHub names are optional.
+  const displayName = name || email.split("@")[0];
+  // Google serves a 96px avatar unless the size suffix is dropped.
+  const imgLink = image?.replace("=s96-c", "") ?? "";
+  const agentId = crypto.randomUUID();
+
+  // One transaction, so a failure cannot leave an agent without its actant.
+  await client
+    .transaction()
+    .create({
+      _type: "agent",
+      _id: agentId,
+      email,
+      name: `${displayName} - Agent`,
+      space: reference(space.id),
+      imgLink,
+    })
+    .create({
+      _type: "actant",
+      _id: crypto.randomUUID(),
+      name: displayName,
+      space: reference(space.id),
+      imgLink,
+      slug: slug(displayName),
+      agents: [keyedReference(agentId)],
+    })
+    .commit();
+  revalidateTag(SANITY_TAG);
 }
 
-import { client, genRanHex, getSpace } from "@/sanity/sanity-utils";
+const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
 export const options: NextAuthOptions = {
   providers: [
@@ -35,130 +72,23 @@ export const options: NextAuthOptions = {
           response_type: "code",
         },
       },
-      allowDangerousEmailAccountLinking: true,
     }),
   ],
   pages: {
-    signIn: '/login',
-    signOut: '/signout',
-    error: '/api/auth/error',
-  },
-  events: {
-    async signOut(message) {
-      console.log("User signed out:", message);
-    },
-    async signIn(message) {
-      console.log("User signed in:", message);
-    },
+    signIn: "/login",
+    signOut: "/signout",
+    error: "/api/auth/error",
   },
   callbacks: {
-    async signIn({ user, account, profile }) {
+    async signIn({ user }) {
       try {
-        const cookieStore = cookies();
-        const originPath = cookieStore.get('loginOriginPath')?.value || '/';
-        const originSegment = cookieStore.get('loginOriginSegment')?.value || 'home';
-
-        const spaceDetails = await getSpace(originSegment);
-        
-        if (!spaceDetails || spaceDetails.length === 0) {
-          console.error("Space not found:", originSegment);
-          // For OAuth, continue with sign in but don't create Sanity records
-          return true;
-        }
-
-        const { email, name, image } = user;
-        const agentName = name + " - Agent";
-        const imgLink = image ? image.replace("=s96-c", "") : "";
-
-        // Check if user already exists in Sanity in the given space
-        const query = `*[_type == "agent" && email == $email][0]`;
-        const existingUser = await client.fetch(query, { email });
-
-        if (!existingUser) {
-          const agent = await client.create({
-            _type: "agent",
-            _id: uuidv4(),
-            email,
-            name: agentName,
-            space: {
-              _type: "reference",
-              _ref: spaceDetails[0].id,
-            },
-            imgLink,
-          });
-
-          await client.create({
-            _type: "actant",
-            _id: uuidv4(),
-            name,
-            space: {
-              _type: "reference",
-              _ref: spaceDetails[0].id,
-            },
-            imgLink,
-            slug: {
-              _type: "slug",
-              current: name?.replace(/ /g, "-") || "unknown",
-            },
-            agents: [
-              {
-                _type: "reference",
-                _ref: agent._id,
-                _key: genRanHex(12),
-              },
-            ],
-          });
-        }
-
-        return true;
+        await createAgentOnFirstSignIn(user);
       } catch (error) {
-        console.error("SignIn callback error:", error);
-        // For OAuth, allow sign in to continue even if Sanity operations fail
-        return true;
+        // A Sanity failure should not lock people out.
+        console.error("Could not create agent on sign-in:", error);
       }
-    },
-
-    async redirect({ url, baseUrl }) {
-      console.log("Redirect callback - url:", url, "baseUrl:", baseUrl);
-      
-      // Prevent redirect loops by checking if we're already at the target
-      if (url === baseUrl) {
-        return baseUrl;
-      }
-      
-      // If it's a signin redirect, go to our custom login page
-      if (url.includes('/api/auth/signin')) {
-        return `${baseUrl}/login`;
-      }
-      
-      // For any other URL, allow it if it's on the same origin
-      if (url.startsWith("/")) return `${baseUrl}${url}`;
-      else if (new URL(url).origin === baseUrl) return url;
-      
-      return baseUrl;
-    },
-
-    async session({ session, token }) {
-      // Attach the Sanity user data to the session if needed
-      if (token?.sub && session.user) {
-        session.user.id = token.sub;
-      }
-      return session;
-    },
-
-    async jwt({ token, user }) {
-      // Optionally add user information to the JWT token
-      if (user) {
-        token.sub = user.id;
-      }
-      return token;
+      return true;
     },
   },
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  jwt: {
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
+  session: { strategy: "jwt", maxAge: THIRTY_DAYS },
 };

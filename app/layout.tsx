@@ -1,10 +1,8 @@
+import "./reset.css";
 import "./globals.css";
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { ThemeProvider } from "./theme-provider";
-import AuthProvider from "./context/AuthProvider";
-import { AgentProvider } from "./agent-provider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -20,13 +18,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
-        <ThemeProvider>
-          <AuthProvider>
-            <AgentProvider>{children}</AgentProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </body>
+      <body className={inter.className}>{children}</body>
     </html>
   );
 }

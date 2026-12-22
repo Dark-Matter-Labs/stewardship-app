@@ -1,49 +1,19 @@
-"use client";
+import { notFound } from "next/navigation";
+import Avatar from "@/app/component/Avatar";
 import Navigation from "@/app/component/Navigation";
+import { getActant } from "@/sanity/queries";
 import styles from "./Actant.module.css";
-import React, { useEffect } from "react";
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
-import {
-  getActantbyId,
-} from "@/sanity/sanity-utils";
 
-const DisplayActant = () => {
-  const params = useParams();
-  const { space, id } = params;
-  const [actantName, setActantName] = useState("");
-  const [actantImage, setActantImage] = useState("");
-  const [agents, setAgents] = useState([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const actant = await getActantbyId(String(id));
-      // console.log("actant: ", actant);
-      setActantName(actant.name);
-      if (actant.image) {
-        setActantImage(actant.image);
-      } else {
-        setActantImage(actant.imgLink);
-      }
-
-      // @ts-ignore
-      setAgents(actant.agents);
-    }
-    fetchData();
-  }, [id]);
+export default async function DisplayActant({
+  params,
+}: {
+  params: { space: string; id: string };
+}) {
+  const actant = (await getActant(params.id)) ?? notFound();
 
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Actant"
-        right="Log Out"
-        myStyle={{}}
-        session={{}}
-        space={space}
-      ></Navigation>
+      <Navigation title="Actant" space={params.space} />
       <main className="allactant">
         <h1>Display Actant</h1>
         <p>
@@ -52,36 +22,28 @@ const DisplayActant = () => {
         </p>
         <div className={styles.block}>
           <strong>Actant: </strong>
-          <div>{actantName}</div>
+          <div>{actant.name}</div>
         </div>
 
         <div className={styles.block}>
           <strong>Actant Image</strong>
-          {actantImage && (
-            <Image
-              className={styles.image}
-              width={125}
-              height={45}
-              alt={`actant image`}
-              src={actantImage}
-            />
-          )}
+          <Avatar
+            className={styles.image}
+            size={125}
+            alt={`actant image of ${actant.name}`}
+            src={actant.image}
+          />
         </div>
 
-        {/* show list of agents*/}
-        <br />
-        <br />
-        <br />
-        {agents?.length > 0 && <p>This actant is stewarded by these agents:</p>}
-        {agents?.map((holder, index) => (
-          <div key={index}>
-            {/* @ts-ignore */}
-            <div>{holder.name}</div>
+        {actant.agents.length > 0 && (
+          <div className={styles.stewards}>
+            <p>This actant is stewarded by these agents:</p>
+            {actant.agents.map(({ id, name }) => (
+              <div key={id}>{name}</div>
+            ))}
           </div>
-        ))}
+        )}
       </main>
     </>
   );
-};
-
-export default DisplayActant;
+}

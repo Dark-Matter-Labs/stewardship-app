@@ -1,48 +1,27 @@
-import { getClauses, getClausesByAgent } from "@/sanity/sanity-utils";
+import Link from "next/link";
+import type { Relationship } from "@/types";
 import Clause from "./Clause";
 
-export default async function Clauses({
-  caption,
-  sign,
-  agent,
+export default function Clauses({
+  relationships,
   space,
-  spaceId,
+  className = "",
 }: {
-  caption: boolean;
-  sign: boolean;
-  agent: string;
+  relationships: Relationship[];
   space: string;
-  spaceId: string;
+  className?: string;
 }) {
-  let clauses = null;
-  if (agent) {
-    clauses = await getClausesByAgent(agent);
-  } else {
-    clauses = await getClauses(spaceId);
-  }
-
-  return (
-    <>
-      {clauses.map((clause) => {
-        return (
-          <form
-            key={clause.id}
-            action={`/${space}/relationship/display/${clause.id}`}
-          >
-            <button>
-              <Clause
-                key={clause.name}
-                caption={caption}
-                sign={sign}
-                respHolders={clause.responsibilityHolder}
-                rightHolders={clause.rightHolder}
-              >
-                {`${clause.name} `}
-              </Clause>
-            </button>
-          </form>
-        );
-      })}
-    </>
-  );
+  return relationships.map((relationship) => (
+    <Link
+      key={relationship.id}
+      href={`/${space}/relationship/display/${relationship.id}`}
+      className={`card ${className}`}
+    >
+      <Clause
+        name={relationship.name}
+        rightHolders={relationship.rightHolder}
+        responsibilityHolders={relationship.responsibilityHolder}
+      />
+    </Link>
+  ));
 }

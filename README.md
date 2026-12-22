@@ -1,22 +1,37 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+A [Next.js](https://nextjs.org/) app for living stewardship agreements. Content is stored in [Sanity](https://www.sanity.io/), and the Studio is mounted at `/admin`.
 
 ## Getting Started
 
-First, run the development server:
+Create `.env.local`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=       # any long random string
+SANITY_API_TOKEN=      # Sanity token with write access, server only
+GITHUB_ID=
+GITHUB_SECRET=
+GOOGLE_ID=
+GOOGLE_SECRET=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Never give a secret a name that starts with `NEXT_PUBLIC_`. Next.js copies those values into the browser bundle when client code uses them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Then install and run:
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Run `npm run lint` and `npm run typecheck` before pushing.
+
+## Code layout
+
+- `app/[space]` holds the pages. They render on the server.
+- `app/actions.ts` holds every write. Each action checks the session and ownership itself.
+- `app/component` holds shared UI. Only interactive parts are client components.
+- `sanity/queries.ts` holds every read. Content reads are cached for 60 seconds, and writes clear the cache.
+- `lib` holds session, graph and image helpers.
 
 ## Learn More
 

@@ -1,10 +1,6 @@
-"use client";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function AuthErrorPage() {
-  const router = useRouter();
-
   return (
     <div style={{ padding: "2rem", textAlign: "center" }}>
       <h1>Authentication Error</h1>
