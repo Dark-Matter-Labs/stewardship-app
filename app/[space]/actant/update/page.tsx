@@ -8,9 +8,9 @@ import { getActantsByAgent } from "@/sanity/queries";
 export default async function ManageActants({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const agent = await getCurrentAgent();
   const actants = agent ? await getActantsByAgent(agent.ids) : [];
 

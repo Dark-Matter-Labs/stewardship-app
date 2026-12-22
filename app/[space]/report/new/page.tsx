@@ -10,10 +10,11 @@ export default async function NewReport({
   params,
   searchParams,
 }: {
-  params: { space: string };
-  searchParams: { relationship?: string };
+  params: Promise<{ space: string }>;
+  searchParams: Promise<{ relationship?: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
+  const { relationship: selected } = await searchParams;
   const relationships = await getRelationships((await getSpaceOr404(space)).id);
 
   return (
@@ -58,7 +59,7 @@ export default async function NewReport({
               <select
                 id="relationship"
                 name="relationship"
-                defaultValue={searchParams.relationship}
+                defaultValue={selected}
               >
                 {relationships.map(({ id, name }) => (
                   <option key={id} value={id}>

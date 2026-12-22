@@ -7,9 +7,9 @@ import { getReport } from "@/sanity/queries";
 export default async function UpdateReport({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const report = (await getReport(id)) ?? notFound();
 
   return (

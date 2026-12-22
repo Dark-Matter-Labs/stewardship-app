@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
 /** Send signed-out visitors to the login page before they reach a create form. */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   if (await getToken({ req: request })) return NextResponse.next();
 
   const { pathname, search } = request.nextUrl;

@@ -13,9 +13,9 @@ const FIELDS = [
 export default async function UpdateRelationship({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const relationship = (await getRelationship(id)) ?? notFound();
 
   return (

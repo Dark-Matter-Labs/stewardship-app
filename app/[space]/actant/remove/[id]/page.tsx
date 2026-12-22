@@ -6,9 +6,9 @@ import { getActant } from "@/sanity/queries";
 export default async function RemoveActant({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const { name } = (await getActant(id)) ?? notFound();
 
   return (

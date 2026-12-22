@@ -17,9 +17,9 @@ import {
 export default async function SpaceHome({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const { id, name } = await getSpaceOr404(space);
   const [session, agent, reports, actants, relationships, agents] =
     await Promise.all([

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentAgent } from "@/lib/session";
 import { client } from "@/sanity/client";
@@ -110,7 +110,7 @@ async function mutate(
     console.error("Mutation failed:", error);
     return { error: "Something went wrong. Please try again." };
   }
-  revalidateTag(SANITY_TAG);
+  updateTag(SANITY_TAG);
   if (redirectTo) redirect(redirectTo);
   return {};
 }

@@ -9,9 +9,9 @@ import { getReportsByAgent } from "@/sanity/queries";
 export default async function ManageReports({
   params,
 }: {
-  params: { space: string };
+  params: Promise<{ space: string }>;
 }) {
-  const { space } = params;
+  const { space } = await params;
   const [{ id: spaceId }, agent] = await Promise.all([
     getSpaceOr404(space),
     getCurrentAgent(),

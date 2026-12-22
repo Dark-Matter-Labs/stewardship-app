@@ -7,9 +7,9 @@ import { getActant } from "@/sanity/queries";
 export default async function UpdateActant({
   params,
 }: {
-  params: { space: string; id: string };
+  params: Promise<{ space: string; id: string }>;
 }) {
-  const { space, id } = params;
+  const { space, id } = await params;
   const actant = (await getActant(id)) ?? notFound();
 
   return (

@@ -6,9 +6,9 @@ import SignInButtons from "./SignInButtons";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { callbackUrl?: string | string[] };
+  searchParams: Promise<{ callbackUrl?: string | string[] }>;
 }) {
-  const callbackUrl = safeCallbackUrl(searchParams.callbackUrl);
+  const callbackUrl = safeCallbackUrl((await searchParams).callbackUrl);
   if (await getSession()) redirect(callbackUrl);
 
   return (
