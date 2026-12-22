@@ -1,66 +1,29 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import Navigation from "../../component/Navigation";
-import Report from "../../component/Report";
-import { getSpace, getReports } from "@/sanity/sanity-utils";
-import { Report as ReportType } from "@/types/Report";
+import LinkButton from "@/app/component/LinkButton";
+import Navigation from "@/app/component/Navigation";
+import Reports from "@/app/component/Reports";
+import { getSpaceOr404 } from "@/lib/space";
+import { getReports } from "@/sanity/queries";
 
-const DisplayReport = ({ params }: any) => {
-  const space = params.space;
-
-  const [reports, setListOfReports] = useState<ReportType[]>([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const spaceDetails = await getSpace(space);
-      const allReports = await getReports(spaceDetails[0].id);
-      setListOfReports(allReports);
-    }
-    fetchData();
-  }, []);
+export default async function AllReports({
+  params,
+}: {
+  params: { space: string };
+}) {
+  const { space } = params;
+  const reports = await getReports((await getSpaceOr404(space)).id);
 
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Feedback"
-        right="Log Out"
-        myStyle={{}}
-        session={{}}
-        space={space}
-      ></Navigation>
+      <Navigation title="Feedback" space={space} />
       <main className="relationship">
-        <h1>All Feedbacks</h1>
-        <div className="reports_wall ">
-          {reports.map((report) => {
-            return (
-              <form
-                className="in_all_report"
-                key={report.id}
-                action={`/${space}/report/display/${report.id}`}
-              >
-                <button>
-                  <div key={report.name}>
-                    <Report
-                      key={report.name}
-                      caption={true}
-                      sign={true}
-                      report={report}
-                    />
-                  </div>
-                </button>
-              </form>
-            );
-          })}
+        <h1>All Feedback</h1>
+        <div className="reports_wall">
+          <Reports reports={reports} space={space} className="in_all_report" />
         </div>
-        <form action={`report/update`}>
-          <button className="button primary">
-            Update or Remove a feedback
-          </button>
-        </form>
+        <LinkButton href={`/${space}/report/update`}>
+          Update or Remove feedback
+        </LinkButton>
       </main>
     </>
   );
-};
-
-export default DisplayReport;
+}

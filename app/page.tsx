@@ -1,30 +1,26 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth/next";
-import { options } from "./api/auth/[...nextauth]/options";
-import { getAllSpaces } from "@/sanity/sanity-utils";
+import { getSession } from "@/lib/session";
+import { getAllSpaces } from "@/sanity/queries";
 
 export default async function Home() {
-  const spaces = await getAllSpaces();
-  const session = await getServerSession(options);
-
-  console.log("Home page session:", session);
+  const [spaces, session] = await Promise.all([getAllSpaces(), getSession()]);
 
   return (
     <>
       <main className="feed">
         <h1>Welcome to Stewardship App</h1>
-        
+
         <h2>Choose a space/session:</h2>
         {spaces.length > 0 ? (
           spaces.map((space) => (
-            <p key={space._id}>
-              <Link href={`/${space.slug.current}`}>{space.name}</Link>
+            <p key={space.id}>
+              <Link href={`/${space.slug}`}>{space.name}</Link>
             </p>
           ))
         ) : (
           <p>No spaces available.</p>
         )}
-        
+
         {session && (
           <div style={{ marginTop: "2rem", padding: "1rem", backgroundColor: "#f8f9fa", borderRadius: "4px" }}>
             <p style={{ margin: "0 0 0.5rem 0", fontSize: "0.9em", color: "#666" }}>

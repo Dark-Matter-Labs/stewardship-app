@@ -1,51 +1,19 @@
-import {
-  getAllActants,
-  getActantsByAgent,
-  getAgentImageByName,
-} from "@/sanity/sanity-utils";
+import Link from "next/link";
+import type { Actant as ActantType } from "@/types";
 import Actant from "./Actant";
-import { Actant as ActantType } from "@/types/Actant";
 
-export default async function Actants({
-  showName,
-  agent,
-  spaceId,
+export default function Actants({
+  actants,
   space,
+  agentImage,
 }: {
-  showName: boolean;
-  agent: string;
-  spaceId: string;
+  actants: ActantType[];
   space: string;
+  agentImage?: string | null;
 }) {
-  let actants = null;
-  let agentImg = null;
-  if (agent) {
-    actants = await getActantsByAgent(agent);
-    // console.log("in profile:: filtering actants that " + agent + " cares.");
-
-    agentImg = await getAgentImageByName(agent);
-  } else {
-    // console.log("in all actants page: ");
-    actants = await getAllActants(spaceId);
-    // console.log(actants);
-  }
-
-  return (
-    <>
-      {actants.map((actant: ActantType) => (
-        <form key={actant.id} action={`/${space}/actant/display/${actant.id}`}>
-          <button key={actant.id}>
-            <Actant
-              key={actant.name}
-              showName={showName}
-              name={actant.name ? actant.name : ""}
-              // @ts-ignore
-              imageSrc={actant.image ? actant.image + "" : actant.imgLink}
-              agentImageSrc={agentImg ? agentImg[0].image : ""}
-            />
-          </button>{" "}
-        </form>
-      ))}
-    </>
-  );
+  return actants.map(({ id, name, image }) => (
+    <Link key={id} href={`/${space}/actant/display/${id}`} className="card">
+      <Actant name={name} image={image} agentImage={agentImage} />
+    </Link>
+  ));
 }

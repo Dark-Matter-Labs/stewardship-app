@@ -1,78 +1,51 @@
-"use client";
+import { notFound } from "next/navigation";
+import { updateReport } from "@/app/actions";
+import ActionForm from "@/app/component/ActionForm";
 import Navigation from "@/app/component/Navigation";
-import React, { useEffect } from "react";
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { getReportbyId, updateReport } from "@/sanity/sanity-utils";
+import { getReport } from "@/sanity/queries";
 
-const UpdateReport = () => {
-  const router = useRouter();
-  const params = useParams();
+export default async function UpdateReport({
+  params,
+}: {
+  params: { space: string; id: string };
+}) {
   const { space, id } = params;
-  const [reportName, setReportName] = useState("");
-  const [reportContent, setReportContent] = useState("");
-
-  useEffect(() => {
-    async function fetchData() {
-      const report = await getReportbyId(String(id));
-      setReportName(report.name);
-      setReportContent(report.content);
-    }
-    fetchData();
-  }, [id]);
-
-  async function handleSummit(e: React.FormEvent) {
-    e.preventDefault();
-
-    updateReport(String(id), reportName, reportContent);
-    // call redirect
-    router.push("/");
-  }
+  const report = (await getReport(id)) ?? notFound();
 
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Report"
-        right="Log Out"
-        myStyle={{}}
-        session={{}}
-        space={space}
-      ></Navigation>
-      <main className="updateReport login ">
+      <Navigation title="Report" space={space} />
+      <main className="updateReport login">
         <h1>Update Report</h1>
-        <form className="w-1/2" onSubmit={handleSummit}>
-          <label>
+        <ActionForm
+          action={updateReport.bind(null, space, id)}
+          submitLabel="Update Report"
+        >
+          <label htmlFor="name">
             <b>Report Name</b>
           </label>
           <input
             className="input"
             placeholder="Report name"
-            id="reportName"
+            id="name"
+            name="name"
             type="text"
-            value={reportName}
-            onChange={(e) => setReportName(e.target.value)}
+            defaultValue={report.name}
             required
-          ></input>
-          <label>
+          />
+          <label htmlFor="content">
             <b>Report Content</b>
           </label>
           <textarea
             className="input"
             placeholder="Report content"
-            id="reportContentId"
-            value={reportContent}
-            onChange={(e) => setReportContent(e.target.value)}
+            id="content"
+            name="content"
+            defaultValue={report.content}
             required
-          ></textarea>
-          <button className="button primary">
-            <span> Update Report </span>
-          </button>
-        </form>
+          />
+        </ActionForm>
       </main>
     </>
   );
-};
-
-export default UpdateReport;
+}

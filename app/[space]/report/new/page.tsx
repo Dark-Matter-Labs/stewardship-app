@@ -1,59 +1,89 @@
-import React from "react";
-import CreateForm from "./createForm";
-import Navigation from "../../../component/Navigation";
-import { getServerSession } from "next-auth/next";
-import { options } from "../../../api/auth/[...nextauth]/options";
-import { getAgent, getAgentIdbyName, getSpace } from "@/sanity/sanity-utils";
-import { Agent } from "@/types/Agent";
-let sessionName = "name";
-let sessionEmail = "email@email.com";
+import { createReport } from "@/app/actions";
+import ActionForm from "@/app/component/ActionForm";
+import ImageInput from "@/app/component/ImageInput";
+import Navigation from "@/app/component/Navigation";
+import { REPORT_TYPES } from "@/lib/report-types";
+import { getSpaceOr404 } from "@/lib/space";
+import { getRelationships } from "@/sanity/queries";
 
-const CreateReport = async ({ params }: any) => {
-  const space = params.space;
-  const spaceDetails = await getSpace(space);
-  const session = await getServerSession(options);
-  let sessionId = "";
-
-  if (session) {
-    //retrieve user data through authenticated account
-    sessionEmail = session.user?.email + "";
-    sessionName = session.user?.name + "";
-
-    // match user data to agent data
-    const agent = await getAgent(sessionEmail);
-
-    if (agent && agent.email === sessionEmail) {
-      sessionEmail = agent.email;
-
-      //replace user name with coresponding agent name
-      if (agent.name != undefined) {
-        sessionName = agent.name;
-      }
-    }
-
-    sessionId = await getAgentIdbyName(sessionName);
-  }
+export default async function NewReport({
+  params,
+  searchParams,
+}: {
+  params: { space: string };
+  searchParams: { relationship?: string };
+}) {
+  const { space } = params;
+  const relationships = await getRelationships((await getSpaceOr404(space)).id);
 
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Feedback"
-        right="Log Out"
-        myStyle={{}}
-        session={{}}
-        space={space}
-      ></Navigation>
+      <Navigation title="Feedback" space={space} />
       <main className="addclause">
         <h1>Provide Feedback</h1>
-        <CreateForm
-          id={sessionId}
-          spaceId={spaceDetails[0].id}
-          space={space}
-        ></CreateForm>
+        <div className="login">
+          <ActionForm
+            className="createReport"
+            action={createReport.bind(null, space)}
+            submitLabel="Create Feedback"
+            pendingLabel="Creating..."
+          >
+            <label htmlFor="name">
+              <b>Feedback Name</b>
+            </label>
+            <input
+              className="input"
+              placeholder="Feedback name"
+              id="name"
+              name="name"
+              type="text"
+              required
+            />
+            <div className="dropdownGroup">
+              <div className="dropdownHeader">
+                <label htmlFor="type">Feedback Type</label>
+              </div>
+              <select id="type" name="type">
+                {REPORT_TYPES.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="dropdownGroup">
+              <div className="dropdownHeader">
+                <label htmlFor="relationship">Relationship</label>
+              </div>
+              <select
+                id="relationship"
+                name="relationship"
+                defaultValue={searchParams.relationship}
+              >
+                {relationships.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label htmlFor="content">
+              <b>Feedback Content</b>
+            </label>
+            <textarea
+              className="input"
+              placeholder="Feedback content"
+              id="content"
+              name="content"
+              required
+            />
+            <div>
+              <b>Feedback Evidence</b>
+            </div>
+            <ImageInput label="Photo Upload" />
+          </ActionForm>
+        </div>
       </main>
     </>
   );
-};
-
-export default CreateReport;
+}

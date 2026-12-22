@@ -1,65 +1,39 @@
+import { createActant } from "@/app/actions";
+import ActionForm from "@/app/component/ActionForm";
+import CheckboxList from "@/app/component/CheckboxList";
+import ImageInput from "@/app/component/ImageInput";
 import Navigation from "@/app/component/Navigation";
-import { getServerSession } from "next-auth/next";
-import { options } from "../../../api/auth/[...nextauth]/options";
+import { getSpaceOr404 } from "@/lib/space";
+import { getAgents } from "@/sanity/queries";
 
-import React from "react";
-import CreateForm from "./createForm";
-import { getSpace, getAgent, getAgentIdbyName } from "@/sanity/sanity-utils";
-import { Agent } from "@/types/Agent";
-let sessionName = "name";
-let sessionEmail = "email@email.com";
-
-const Page = async ({ params }: any) => {
-  // prepare agent id from session
-  console.log(options);
-  const session = await getServerSession(options);
-  console.log("sessionNOW:::::::::::::::::", session);
-  let sessionId = "";
-
-  const space = params.space;
-  const spaceDetails = await getSpace(space);
-
-  if (session) {
-    //retrieve user data through authenticated account
-    sessionEmail = session.user?.email + "";
-    sessionName = session.user?.name + "";
-
-    // match user data to agent data
-    const agent: Agent | null = await getAgent(sessionEmail);
-
-    if (agent?.email === sessionEmail) {
-      sessionEmail = agent.email;
-
-      //replace user name with coresponding agent name
-      if (agent?.name != undefined) {
-        sessionName = agent.name;
-      }
-    }
-
-    sessionId = await getAgentIdbyName(sessionName);
-    console.log("session id: ", sessionId);
-  }
+export default async function NewActant({
+  params,
+}: {
+  params: { space: string };
+}) {
+  const { space } = params;
+  const agents = await getAgents((await getSpaceOr404(space)).id);
 
   return (
     <>
-      <Navigation
-        left="Back"
-        title="Actant"
-        right="Log Out"
-        myStyle={{}}
-        session={{}}
-        space={space}
-      ></Navigation>
+      <Navigation title="Actant" space={space} />
       <main className="addactant">
         <h1>Recognise Actant</h1>
-        <CreateForm
-          id={sessionId}
-          spaceId={spaceDetails[0].id}
-          space={space}
-        ></CreateForm>
+        <ActionForm
+          action={createActant.bind(null, space)}
+          submitLabel="Add Actant"
+          pendingLabel="Adding..."
+        >
+          <label htmlFor="name">Actant Name:</label>
+          <input type="text" id="name" name="name" className="input" required />
+          <ImageInput label="Upload Photo" />
+          <CheckboxList
+            name="agents"
+            legend="Select agents as stewards:"
+            options={agents}
+          />
+        </ActionForm>
       </main>
     </>
   );
-};
-
-export default Page;
+}

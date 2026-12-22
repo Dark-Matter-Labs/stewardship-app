@@ -1,45 +1,23 @@
-import { getReports, getReportsByAgent } from "@/sanity/sanity-utils";
+import Link from "next/link";
+import type { ReportSummary } from "@/types";
 import Report from "./Report";
 
-export default async function Reports({
-  caption,
-  spaceId,
-  spaceURL,
-  sign,
-  agent,
+export default function Reports({
+  reports,
+  space,
+  className = "",
 }: {
-  caption: boolean;
-  spaceId: string;
-  spaceURL: string;
-  sign: boolean;
-  agent: string;
+  reports: ReportSummary[];
+  space: string;
+  className?: string;
 }) {
-  let reports = null;
-  if (agent) {
-    reports = await getReportsByAgent(spaceId, agent);
-  } else {
-    reports = await getReports(spaceId);
-  }
-
-  return (
-    <>
-      {reports.map((report) => (
-        <>
-          <form
-            key={report.id}
-            action={`${spaceURL}/report/display/${report.id}`}
-          >
-            <button>
-              <Report
-                key={report.name}
-                caption={caption}
-                sign={sign}
-                report={report}
-              />
-            </button>
-          </form>
-        </>
-      ))}
-    </>
-  );
+  return reports.map((report) => (
+    <Link
+      key={report.id}
+      href={`/${space}/report/display/${report.id}`}
+      className={`card ${className}`}
+    >
+      <Report report={report} />
+    </Link>
+  ));
 }

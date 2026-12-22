@@ -1,68 +1,39 @@
-"use client";
-import React from "react";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { getSession } from "@/lib/session";
 
-export default function Navigation({
+const LEFT_LINKS = {
+  Back: "",
+  Home: "",
+  Profile: "/profile",
+};
+
+export default async function Navigation({
   title,
-  left,
-  myStyle,
-  session,
+  left = "Back",
   space,
 }: {
   title: string;
-  left: string;
-  right: string;
-  myStyle: Object;
-  session: Object;
-  space: string | string[];
+  left?: keyof typeof LEFT_LINKS;
+  space: string;
 }) {
-  const { data: clientSession, status } = useSession();
-  const currentSession = clientSession || session;
-  
-  let leftLink = "/" + space;
-  if (left == "Home") {
-    leftLink = "/" + space;
-  } else if (left == "Profile") {
-    leftLink = "/" + space + "/profile";
-  }
-
-  const handleSignOut = () => {
-    // Redirect to dedicated sign out page
-    window.location.href = "/signout";
-  };
+  const session = await getSession();
 
   return (
-    <div className="navigation" style={myStyle}>
+    <div className="navigation">
       <ul>
-        <li className="">
-          {left != "Profile" ? (
-            <Link href={leftLink}>{left}</Link>
-          ) : currentSession ? (
-            <Link href={leftLink}>{left}</Link>
-          ) : (
-            <></>
+        <li>
+          {(left !== "Profile" || session) && (
+            <Link href={`/${space}${LEFT_LINKS[left]}`}>{left}</Link>
           )}
         </li>
-        <li className=" stretch">
+        <li className="stretch">
           <div>{title}</div>
         </li>
-        <li className="">
-          {currentSession && (
-            <button 
-              id="submitButton" 
-              onClick={handleSignOut}
-              className="signOutButton"
-              style={{ 
-                background: "none", 
-                border: "none", 
-                cursor: "pointer",
-                color: "inherit",
-                fontSize: "inherit"
-              }}
-            >
+        <li>
+          {session && (
+            <Link href="/signout" prefetch={false}>
               Sign out
-            </button>
+            </Link>
           )}
         </li>
       </ul>

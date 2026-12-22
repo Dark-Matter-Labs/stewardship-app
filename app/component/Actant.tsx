@@ -1,42 +1,34 @@
 import styles from "./Actant.module.css";
-import React from "react";
-// const imageSrc = "/rainbow-trout.jpg";
-import Image from "next/image";
-const Actant = ({
-  showName = true,
+import Avatar from "./Avatar";
+
+export default function Actant({
   name,
-  imageSrc,
-  agentImageSrc,
+  image,
+  agentImage,
 }: {
-  showName: boolean;
   name: string;
-  imageSrc: string;
-  agentImageSrc: string;
-}) => {
+  image: string | null;
+  agentImage?: string | null;
+}) {
   return (
     <div className={styles.actant}>
       <span className="actant_wall_item">
-        <Image
-          width={45}
-          height={45}
-          priority
+        <Avatar
+          size={100}
           className={styles.actant_img}
           alt={`actant image of ${name}`}
-          src={imageSrc ? imageSrc : ""}
+          src={image}
         />{" "}
-        {agentImageSrc && (
-          <Image
-            width={45}
-            height={45}
+        {agentImage && (
+          <Avatar
+            size={30}
             className={styles.agent_img}
             alt={`agent image of ${name}`}
-            src={agentImageSrc}
+            src={agentImage}
           />
         )}
-        <div className="actant_caption">{showName && <div>{name}</div>}</div>
+        <div className="actant_caption">{name}</div>
       </span>
     </div>
   );
-};
-
-export default Actant;
+}
